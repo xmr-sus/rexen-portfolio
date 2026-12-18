@@ -1,0 +1,45 @@
+/* Strict Dark Monochrome Architecture & Crisp White Glows */
+
+/* Clean instant scrolling with navbar offset */
+html {
+    scroll-padding-top: 5rem;
+}
+
+/* Crisp Monochrome Grid Pattern */
+.bg-mono-grid {
+    background-size: 32px 32px;
+    background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+}
+
+/* Subtle Silver & White Glow Effects */
+.glow-mono-text {
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+}
+
+.glow-mono-box {
+    box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+}
+
+.glow-mono-box:hover {
+    box-shadow: 0 0 22px rgba(255, 255, 255, 0.35);
+}
+
+/* High Contrast Scrollbar */
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: #050505;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #222225;
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #44444a;
+}
