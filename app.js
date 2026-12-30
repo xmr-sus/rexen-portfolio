@@ -2,6 +2,7 @@
  * RexEn_ Developer Portfolio Script
  * Handles Interactive Spotlights, SHA-256 Crypto Lab & Secure Form Submission
  */
+import { Analytics } from "@vercel/analytics/next"
 
 document.addEventListener('DOMContentLoaded', () => {
     if (window.lucide) {
