@@ -5,6 +5,7 @@ const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const axios = require('axios');
+const path = require('path'); // Added for absolute path resolution
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -13,7 +14,9 @@ const PORT = process.env.PORT || 5000;
 app.use(helmet({ contentSecurityPolicy: false }));
 app.use(cors({ origin: '*' }));
 app.use(express.json());
-app.use(express.static('public')); // Serves index.html, style.css, and app.js
+
+// Resolved using absolute pathing for Express to find it under Vercel Serverless [4]
+app.use(express.static(path.join(__dirname, 'public')));
 
 // 2. High-Performance Rate-Limiter (DDoS/Spam Defense)
 const apiLimiter = rateLimit({
@@ -21,10 +24,15 @@ const apiLimiter = rateLimit({
     max: 15,
     message: { error: "Too many requests. Please try again later." }
 });
-app.use('/api/contact', apiLimiter);
 
-// 3. Initialize SQLite Database
-const db = new sqlite3.Database('./database.sqlite', (err) => {
+// Explicit Route to serve index.html directly for fallback path handling
+app.get('/', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
+
+// 3. Initialize SQLite Database (Using /tmp/ folder to avoid read-only system locks on Vercel)
+const dbPath = process.env.NODE_ENV === 'production' ? '/tmp/database.sqlite' : './database.sqlite';
+const db = new sqlite3.Database(dbPath, (err) => {
     if (err) console.error('Database connection failed:', err);
     else console.log('SQLite database connected successfully.');
 });
@@ -41,15 +49,15 @@ db.serialize(() => {
     `);
 });
 
-// 4. Fully Connected Contact API Endpoint
-app.post('/api/contact', async (req, res) => {
+// 4. Contact Form Endpoint
+app.post('/api/contact', apiLimiter, async (req, res) => {
     const { name, email, message } = req.body;
 
     if (!name || !email || !message) {
         return res.status(400).json({ error: 'All fields are required.' });
     }
 
-    // A. Save submission into SQLite Database
+    // Save submission into Database
     const sql = 'INSERT INTO messages (name, email, message) VALUES (?, ?, ?)';
     db.run(sql, [name, email, message], function (err) {
         if (err) {
@@ -57,7 +65,7 @@ app.post('/api/contact', async (req, res) => {
         }
     });
 
-    // B. Dispatch direct message to your Discord account
+    // Dispatch message to your Discord DM account
     if (process.env.DISCORD_BOT_TOKEN && process.env.DISCORD_USER_ID) {
         try {
             const dmChannelResponse = await axios.post(
@@ -76,7 +84,7 @@ app.post('/api/contact', async (req, res) => {
             const embedPayload = {
                 embeds: [{
                     title: "📥 Incoming Portfolio SaaS Message",
-                    color: 0x000000, // Sleek Monochrome Black Accent
+                    color: 0x000000,
                     fields: [
                         { name: "👤 Sender", value: name, inline: true },
                         { name: "✉️ Email", value: email, inline: true },
