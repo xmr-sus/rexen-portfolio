@@ -1,0 +1,67 @@
+/* =========================================================
+   Monochrome SaaS Dark Theme & Glowing Effects
+   ========================================================= */
+
+html {
+    scroll-padding-top: 5rem;
+}
+
+body {
+    overflow-x: hidden;
+    background-color: #050505;
+}
+
+/* Background Grid Pattern */
+.bg-mono-grid {
+    background-size: 32px 32px;
+    background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+}
+
+/* High-Performance GPU-Optimized Spotlight Hover Cards */
+.glow-card {
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), 
+                border-color 0.3s ease, 
+                box-shadow 0.3s ease;
+    will-change: transform, box-shadow, border-color;
+}
+
+.glow-card:hover {
+    transform: translateY(-4px) scale(1.005);
+    border-color: rgba(255, 255, 255, 0.45);
+    box-shadow: 0 12px 35px -10px rgba(255, 255, 255, 0.12);
+}
+
+/* Glow Typography & Box Helpers */
+.glow-mono-text {
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+}
+
+.glow-mono-box {
+    box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+}
+
+.glow-mono-box:hover {
+    box-shadow: 0 0 22px rgba(255, 255, 255, 0.35);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: #050505;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #222225;
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #44444a;
+}

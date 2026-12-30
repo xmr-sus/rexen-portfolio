@@ -1,0 +1,8 @@
+# Ignore local environment tokens
+.env
+
+# Ignore database file
+database.sqlite
+
+# Ignore dependency packages
+node_modules/
