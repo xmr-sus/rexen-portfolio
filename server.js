@@ -5,7 +5,7 @@ const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const axios = require('axios');
-const path = require('path'); // Added for absolute path resolution
+const path = require('path');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -15,26 +15,26 @@ app.use(helmet({ contentSecurityPolicy: false }));
 app.use(cors({ origin: '*' }));
 app.use(express.json());
 
-// Resolved using absolute pathing for Express to find it under Vercel Serverless [4]
+// Resolve files accurately in Vercel's serverless runtime
 app.use(express.static(path.join(__dirname, 'public')));
 
-// 2. High-Performance Rate-Limiter (DDoS/Spam Defense)
+// 2. High-Performance Rate-Limiter
 const apiLimiter = rateLimit({
     windowMs: 15 * 60 * 1000, // 15 minutes
     max: 15,
     message: { error: "Too many requests. Please try again later." }
 });
 
-// Explicit Route to serve index.html directly for fallback path handling
+// Serve index.html explicitly for the root route
 app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
-// 3. Initialize SQLite Database (Using /tmp/ folder to avoid read-only system locks on Vercel)
+// 3. Initialize Database (Using /tmp/ for Vercel's read-only file system)
 const dbPath = process.env.NODE_ENV === 'production' ? '/tmp/database.sqlite' : './database.sqlite';
 const db = new sqlite3.Database(dbPath, (err) => {
     if (err) console.error('Database connection failed:', err);
-    else console.log('SQLite database connected successfully.');
+    else console.log('SQLite database initialized.');
 });
 
 db.serialize(() => {
@@ -49,7 +49,7 @@ db.serialize(() => {
     `);
 });
 
-// 4. Contact Form Endpoint
+// 4. Secure API Endpoint for Contact transmissions
 app.post('/api/contact', apiLimiter, async (req, res) => {
     const { name, email, message } = req.body;
 
@@ -57,7 +57,6 @@ app.post('/api/contact', apiLimiter, async (req, res) => {
         return res.status(400).json({ error: 'All fields are required.' });
     }
 
-    // Save submission into Database
     const sql = 'INSERT INTO messages (name, email, message) VALUES (?, ?, ?)';
     db.run(sql, [name, email, message], function (err) {
         if (err) {
@@ -65,7 +64,6 @@ app.post('/api/contact', apiLimiter, async (req, res) => {
         }
     });
 
-    // Dispatch message to your Discord DM account
     if (process.env.DISCORD_BOT_TOKEN && process.env.DISCORD_USER_ID) {
         try {
             const dmChannelResponse = await axios.post(
@@ -112,7 +110,12 @@ app.post('/api/contact', apiLimiter, async (req, res) => {
     return res.status(200).json({ success: true, message: 'Payload securely processed and transmitted.' });
 });
 
-// 5. Start Server
-app.listen(PORT, () => {
-    console.log(`🚀 SaaS Backend running securely on http://localhost:${PORT}`);
-});
+// 5. Start server for local running
+if (process.env.NODE_ENV !== 'production') {
+    app.listen(PORT, () => {
+        console.log(`🚀 SaaS Backend running securely on http://localhost:${PORT}`);
+    });
+}
+
+// 6. EXPORT THE APP INSTANCE (Crucial for Vercel deployment) [3, 4]
+module.exports = app;
